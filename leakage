@@ -1,0 +1,45 @@
+#task 1,
+from sklearn.datasets import make_classification
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+X, y = make_classification(n_samples=1000, n_features=10, random_state=42)
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+X_train, X_test, y_train, y_test = train_test_split(X_scaled, y, test_size=0.2, random_state=42)
+model = LogisticRegression()
+model.fit(X_train, y_train)
+train_pred = model.predict(X_train)
+test_pred = model.predict(X_test)
+print("Train Accuracy:", accuracy_score(y_train, train_pred))
+print("Test Accuracy:", accuracy_score(y_test, test_pred))
+
+#task 2,
+from sklearn.pipeline import Pipeline
+from sklearn.model_selection import cross_val_score
+from sklearn.model_selection import train_test_split
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+pipeline = Pipeline([
+    ('scaler', StandardScaler()),
+    ('model', LogisticRegression())
+])
+pipeline.fit(X_train, y_train)
+train_acc = pipeline.score(X_train, y_train)
+test_acc = pipeline.score(X_test, y_test)
+print("Train Accuracy:", train_acc)
+print("Test Accuracy:", test_acc)
+cv_scores = cross_val_score(pipeline, X, y, cv=5)
+print("CV Mean Accuracy:", cv_scores.mean())
+print("CV Std Dev:", cv_scores.std())
+
+#task 3,
+from sklearn.tree import DecisionTreeClassifier
+depths = [1, 5, 20]
+print("Depth | Train Acc | Test Acc")
+for d in depths:
+    model = DecisionTreeClassifier(max_depth=d, random_state=42)
+    model.fit(X_train, y_train)
+    train_acc = model.score(X_train, y_train)
+    test_acc = model.score(X_test, y_test)
+    print(f"{d} | {train_acc:.3f} | {test_acc:.3f}")
